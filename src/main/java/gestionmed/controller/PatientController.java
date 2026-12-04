@@ -5,9 +5,9 @@ import org.springframework.context.ApplicationContext;
 import gestionmed.entity.Patient;
 import gestionmed.request.PatientForm;
 import gestionmed.service.patient.PatientService;
-import jakarta.servlet.http.HttpServletRequest;
 import mg.core.annotation.Authenticate;
 import mg.core.annotation.Controller;
+import mg.core.annotation.JsonResponse;
 import mg.core.annotation.Role;
 import mg.core.annotation.UrlMapping;
 import mg.core.model.ModelAndView;
@@ -84,13 +84,11 @@ public class PatientController {
     @UrlMapping(path = "/patient/modifier")
     public ModelAndView edit(
             ApplicationContext context,
-            HttpServletRequest request) {
+            int id) {
 
         ModelAndView mv = new ModelAndView();
 
         PatientService patientService = context.getBean(PatientService.class);
-
-        Integer id = Integer.valueOf(request.getParameter("id"));
 
         Patient patient = patientService.findById(id);
 
@@ -127,7 +125,7 @@ public class PatientController {
     @UrlMapping(path = "/patient/update", method = "POST")
     public ModelAndView update(
             ApplicationContext context,
-            HttpServletRequest request,
+            int id,
             PatientForm patientForm) {
 
         ModelAndView mv = new ModelAndView();
@@ -135,8 +133,6 @@ public class PatientController {
         PatientService patientService = context.getBean(PatientService.class);
 
         try {
-
-            Integer id = Integer.valueOf(request.getParameter("id"));
 
             patientService.update(id, patientForm);
 
@@ -228,5 +224,19 @@ public class PatientController {
         }
 
         return mv;
+    }
+
+    @JsonResponse
+    @UrlMapping(path = "/api/patient/list")
+    public Object findAllPatient(ApplicationContext context) {
+        PatientService patientService = context.getBean(PatientService.class);
+        return patientService.findAll();
+    }
+
+    @JsonResponse
+    @UrlMapping(path = "/api/patient/fiche")
+    public Object findByIdPatient(ApplicationContext context, int id) {
+        PatientService patientService = context.getBean(PatientService.class);
+        return patientService.findById(id);
     }
 }

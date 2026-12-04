@@ -1,4 +1,3 @@
-
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="gestionmed.entity.Patient" %>
 
@@ -102,6 +101,20 @@
             </tr>
 
         </table>
+
+        <h2>QR Code du patient</h2>
+
+        <p>
+            <img
+                src="http://www.cdn.mg/patient/<%= patient.getId() %>/qrcode/<%= patient.getId() %>_qrcode.jpeg"
+                alt="QR Code du patient"
+                width="200"
+                height="200">
+        </p>
+
+        <p>
+            Numéro : <%= patient.getNumeroIdentification() %>
+        </p>
 
         <br>
 
