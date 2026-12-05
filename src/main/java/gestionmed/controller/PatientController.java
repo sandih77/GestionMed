@@ -5,6 +5,7 @@ import org.springframework.context.ApplicationContext;
 import gestionmed.entity.Patient;
 import gestionmed.request.PatientForm;
 import gestionmed.service.patient.PatientService;
+import gestionmed.service.rabbitmq.RabbitMQSender;
 import mg.core.annotation.Authenticate;
 import mg.core.annotation.Controller;
 import mg.core.annotation.JsonResponse;
@@ -19,13 +20,11 @@ public class PatientController {
     @Role({ "ADMIN" })
     @UrlMapping(path = "/patient")
     public ModelAndView listPatient(ApplicationContext context) {
-
         ModelAndView mv = new ModelAndView();
 
         PatientService patientService = context.getBean(PatientService.class);
 
         mv.addAttribute("patients", patientService.findAll());
-
         mv.setView("patient/liste");
 
         return mv;
@@ -35,12 +34,10 @@ public class PatientController {
     @Role({ "ADMIN" })
     @UrlMapping(path = "/patient/nouveau")
     public ModelAndView showPatientForm() {
-
         ModelAndView mv = new ModelAndView();
 
         mv.addAttribute("patientForm", new PatientForm());
         mv.addAttribute("patient", null);
-
         mv.setView("patient/saisie");
 
         return mv;
@@ -56,23 +53,18 @@ public class PatientController {
         ModelAndView mv = new ModelAndView();
 
         PatientService patientService = context.getBean(PatientService.class);
+        RabbitMQSender rabbitMQSender = context.getBean(RabbitMQSender.class);
 
         try {
-
-            patientService.register(patientForm);
-
-            mv.addAttribute("patients", patientService.findAll());
+            Patient patient = patientService.register(patientForm);
+            rabbitMQSender.sendPatientQrRequest(patient);
 
             mv.addAttribute("success", "Patient enregistré avec succès.");
-
-            mv.setView("patient/liste");
+            mv.setView("redirect:/patient");
 
         } catch (Exception e) {
-
-            mv.getModel().put("error", e.getMessage());
-
-            mv.getModel().put("patientForm", patientForm);
-
+            mv.addAttribute("error", e.getMessage());
+            mv.addAttribute("patientForm", patientForm);
             mv.setView("patient/saisie");
         }
 
@@ -89,18 +81,15 @@ public class PatientController {
         ModelAndView mv = new ModelAndView();
 
         PatientService patientService = context.getBean(PatientService.class);
-
         Patient patient = patientService.findById(id);
 
         if (patient == null) {
             mv.addAttribute("error", "Patient introuvable.");
-            mv.addAttribute("patients", patientService.findAll());
-            mv.setView("patient/liste");
+            mv.setView("redirect:/patient");
             return mv;
         }
 
         PatientForm form = new PatientForm();
-
         form.setNom(patient.getNom());
         form.setPrenom(patient.getPrenom());
         form.setDateNaissance(patient.getDateNaissance());
@@ -114,7 +103,6 @@ public class PatientController {
 
         mv.addAttribute("patientForm", form);
         mv.addAttribute("patient", patient);
-
         mv.setView("patient/saisie");
 
         return mv;
@@ -133,19 +121,15 @@ public class PatientController {
         PatientService patientService = context.getBean(PatientService.class);
 
         try {
-
             patientService.update(id, patientForm);
 
-            mv.addAttribute("patients", patientService.findAll());
             mv.addAttribute("success", "Patient modifié avec succès.");
-
-            mv.setView("patient/liste");
+            mv.setView("redirect:/patient");
 
         } catch (Exception e) {
-
             mv.addAttribute("error", e.getMessage());
             mv.addAttribute("patientForm", patientForm);
-
+            mv.addAttribute("patient", patientService.findById(id));
             mv.setView("patient/saisie");
         }
 
@@ -157,31 +141,21 @@ public class PatientController {
     @UrlMapping(path = "/patient/delete", method = "POST")
     public ModelAndView delete(
             ApplicationContext context,
-            jakarta.servlet.http.HttpServletRequest request) {
+            int id) {
 
         ModelAndView mv = new ModelAndView();
 
         PatientService patientService = context.getBean(PatientService.class);
 
         try {
-
-            Integer id = Integer.valueOf(request.getParameter("id"));
-
             patientService.delete(id);
 
-            mv.addAttribute("patients", patientService.findAll());
-
             mv.addAttribute("success", "Patient supprimé avec succès.");
-
-            mv.setView("patient/liste");
+            mv.setView("redirect:/patient");
 
         } catch (Exception e) {
-
-            mv.addAttribute("error", e.getMessage());
-
-            mv.addAttribute("patients", patientService.findAll());
-
-            mv.setView("patient/liste");
+            mv.addAttribute("error", "Erreur lors de la suppression : " + e.getMessage());
+            mv.setView("redirect:/patient");
         }
 
         return mv;
@@ -192,35 +166,27 @@ public class PatientController {
     @UrlMapping(path = "/patient/fiche")
     public ModelAndView details(
             ApplicationContext context,
-            jakarta.servlet.http.HttpServletRequest request) {
+            int id) {
 
         ModelAndView mv = new ModelAndView();
 
         PatientService patientService = context.getBean(PatientService.class);
 
         try {
-
-            Integer id = Integer.valueOf(request.getParameter("id"));
-
             Patient patient = patientService.findById(id);
 
             if (patient == null) {
                 mv.addAttribute("error", "Patient introuvable.");
-                mv.addAttribute("patients", patientService.findAll());
-                mv.setView("patient/liste");
+                mv.setView("redirect:/patient");
                 return mv;
             }
 
             mv.addAttribute("patient", patient);
-
             mv.setView("patient/fiche");
 
         } catch (Exception e) {
-
             mv.addAttribute("error", "Identifiant du patient invalide.");
-            mv.addAttribute("patients", patientService.findAll());
-
-            mv.setView("patient/liste");
+            mv.setView("redirect:/patient");
         }
 
         return mv;
