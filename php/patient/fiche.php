@@ -120,9 +120,3 @@ if (!$patient) {
 </body>
 
 </html>
-
-<body>
-
-</body>
-
-</html>

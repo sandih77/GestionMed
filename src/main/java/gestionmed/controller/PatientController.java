@@ -146,9 +146,12 @@ public class PatientController {
         ModelAndView mv = new ModelAndView();
 
         PatientService patientService = context.getBean(PatientService.class);
+        RabbitMQSender rabbitMQSender = context.getBean(RabbitMQSender.class);
+        Patient patient = patientService.findById(id);
 
         try {
-            patientService.delete(id);
+            patientService.delete(patient);
+            rabbitMQSender.removePatientQr(patient);
 
             mv.addAttribute("success", "Patient supprimé avec succès.");
             mv.setView("redirect:/patient");
