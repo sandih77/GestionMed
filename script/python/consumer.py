@@ -1,13 +1,13 @@
-
 import os
 import qrcode
 import json
 import pika
+from pathlib import Path
+import shutil
+import socket
 
 BASE_DIR = "/usr/local/cdn/patient"
 QUEUE_NAME = "patient"
-
-import socket
 
 def get_local_ip():
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -59,12 +59,27 @@ def generate_qr(patient_data):
 
     print(f"[OK] Patient {patient_id} : {qr_path}")
 
+def remove_qr(patient_data):
+    patient_id = patient_data['patientId']
+    numero_identification = patient_data['numeroIdentification'] 
+    patient_qr_path = Path(f"{BASE_DIR}/{patient_id}")
+    if patient_qr_path.exists() and patient_qr_path.is_dir():
+        shutil.rmtree(patient_qr_path)
+        print(f"[OK] Patient {numero_identification} qr effacé : {patient_qr_path}")
+
+
 def on_message_received(ch, method, properties, body):
     try:
         data = json.loads(body.decode("utf-8"))
         print(f" [Python] Traitement du patient : {data.get('numeroIdentification')}")
         
-        generate_qr(data)
+        action = data.get("action")
+        if action == "generateQr":
+            generate_qr(data)
+        elif action == "deleteQr":
+            remove_qr(data)
+        else :
+            print(f"Action inconnue : {action}")
 
         ch.basic_ack(delivery_tag=method.delivery_tag)
     except Exception as e:

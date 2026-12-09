@@ -39,6 +39,7 @@ public class RabbitMQSender {
             Map<String, Object> payload = new HashMap<>();
             payload.put("patientId", patient.getId());
             payload.put("numeroIdentification", patient.getNumeroIdentification());
+            payload.put("action", "generateQr");
             payload.put("timestamp", System.currentTimeMillis());
 
             String messageJson = gson.toJson(payload);
@@ -50,6 +51,35 @@ public class RabbitMQSender {
 
             channel.basicPublish("", QUEUE_NAME, props, messageJson.getBytes(StandardCharsets.UTF_8));
             System.out.println(" [x] Demande QR envoyée pour le patient : " + patient.getNumeroIdentification());
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void removePatientQr(Patient patient) {
+        try (Connection connection = factory.newConnection();
+                Channel channel = connection.createChannel()) {
+
+            channel.queueDeclare(QUEUE_NAME, true, false, false, null);
+
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("patientId", patient.getId());
+            payload.put("numeroIdentification", patient.getNumeroIdentification());
+            payload.put("action", "deleteQr");
+            payload.put("timestamp", System.currentTimeMillis());
+
+            String messageJson = gson.toJson(payload);
+
+            AMQP.BasicProperties props = new AMQP.BasicProperties.Builder()
+                    .contentType("application/json")
+                    .deliveryMode(2)
+                    .build();
+
+            channel.basicPublish("", QUEUE_NAME, props, messageJson.getBytes(StandardCharsets.UTF_8));
+            System.out.println(
+                    " [x] Demande d'effacement de qr envoyée pour le patient : " + patient
+                            .getNumeroIdentification());
 
         } catch (Exception e) {
             e.printStackTrace();

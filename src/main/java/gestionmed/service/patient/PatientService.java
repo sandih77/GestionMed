@@ -104,9 +104,9 @@ public class PatientService {
     }
 
     @Transactional
-    public void delete(Integer id) {
+    public void delete(Patient patientToRemove) {
 
-        Patient patient = patientRepository.findById(id)
+        Patient patient = patientRepository.findById(patientToRemove.getId())
                 .orElseThrow(() -> new RuntimeException(
                         "Patient introuvable."));
 
