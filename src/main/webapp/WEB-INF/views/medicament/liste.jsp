@@ -129,7 +129,7 @@
                                                     <input type="hidden" name="id" value="<%= medicament.getId() %>">
                                                     <button type="submit"
                                                             title="Supprimer"
-                                                            onclick="return confirm('Voulez-vous vraiment supprimer ce espace medicale ?');"
+                                                            onclick="return confirm('Voulez-vous vraiment supprimer ce médicament ?');"
                                                             class="p-1.5 rounded-md text-slate-500 hover:text-red-600 hover:bg-red-50 transition">
                                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                                                             <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
@@ -141,13 +141,13 @@
                                     </tr>
                                 <% } } else { %>
                                     <tr>
-                                        <td colspan="7" class="px-4 py-12 text-center">
+                                        <td colspan="3" class="px-4 py-12 text-center">
                                             <div class="flex flex-col items-center justify-center text-slate-400">
                                                 <svg class="w-8 h-8 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
                                                 </svg>
-                                                <p class="text-sm font-medium text-slate-600">Aucun espace medicament enregistré</p>
-                                                <p class="text-xs text-slate-400 mt-0.5">Commencez par créer un premier medicament.</p>
+                                                <p class="text-sm font-medium text-slate-600">Aucun médicament enregistré</p>
+                                                <p class="text-xs text-slate-400 mt-0.5">Commencez par créer un premier médicament.</p>
                                             </div>
                                         </td>
                                     </tr>

@@ -15,6 +15,20 @@
         backdrop.classList.toggle('hidden');
     }
 
+    function toggleSidebarModule(moduleId) {
+        var submenu = document.getElementById('submenu-' + moduleId);
+        var chevron = document.getElementById('chevron-' + moduleId);
+        if (!submenu) return;
+        var isHidden = submenu.classList.toggle('hidden');
+        if (chevron) {
+            chevron.classList.toggle('rotate-180', !isHidden);
+        }
+        var btn = document.querySelector('[aria-controls="submenu-' + moduleId + '"]');
+        if (btn) {
+            btn.setAttribute('aria-expanded', String(!isHidden));
+        }
+    }
+
     document.addEventListener('click', function (e) {
         var container = document.getElementById('profile-menu-container');
         var dropdown = document.getElementById('profile-dropdown');
